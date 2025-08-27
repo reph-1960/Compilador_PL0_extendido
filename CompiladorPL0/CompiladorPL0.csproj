@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="..\Data\BNF_PL0_extendido.txt" Link="BNF_PL0_extendido.txt" />
+    <Content Include="..\Data\Ejemplo_PL0_extendido.txt" Link="Ejemplo_PL0_extendido.txt" />
+  </ItemGroup>
+
+</Project>

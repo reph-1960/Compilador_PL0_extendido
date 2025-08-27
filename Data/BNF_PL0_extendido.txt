@@ -1,0 +1,113 @@
+
+// Gramática adaptada para Irony.NET
+Program         ::= Block "."
+Block           ::= ConstSectionOpt VarSectionOpt SubrDecls StmtBlock
+ConstSectionOpt ::= ConstSection | /* vacío */
+VarSectionOpt   ::= VarSection | /* vacío */
+SubrDecls       ::= SubrDecl SubrDecls | /* vacío */
+SubrDecl        ::= ProcDecl | FuncDecl
+
+ConstSection    ::= "const" ConstList ";"
+ConstList       ::= ConstAssign ConstListTail
+ConstListTail   ::= "," ConstAssign ConstListTail | /* vacío */
+ConstAssign     ::= identifier "=" ( number | stringLit | charLit )
+
+VarSection      ::= "var" VarDeclList ";"
+VarDeclList     ::= VarDecl VarDeclListTail
+VarDeclListTail ::= "," VarDecl VarDeclListTail | /* vacío */
+VarDecl         ::= identifier ":" Type
+                 | identifier ":" ArrayType
+
+ProcDecl        ::= "procedure" identifier "(" ParamListOpt ")"  SubrBlock ";"
+FuncDecl        ::= "function"  identifier "(" ParamListOpt ")" ":" BaseType  SubrBlock ";"
+
+ParamListOpt    ::= ParamList | /* vacío */
+ParamList       ::= Param ParamListTail
+ParamListTail   ::= "," Param ParamListTail | /* vacío */
+Param           ::= identifier ":" ( Type | ArrayType )
+
+BaseType        ::= "integer" | "char"
+Type            ::= BaseType
+ArrayType       ::= "array" "[" number "]" "of" BaseType
+
+SubrBlock       ::= StmtBlock
+
+StmtBlock       ::= "{" ConstSectionOpt VarSectionOpt StmtList "}"
+StmtList        ::= /* vacío */ | Statement StmtListTail
+StmtListTail    ::= ";" Statement StmtListTail | /* vacío */
+
+Statement       ::= AssignStmt
+                 | IfStmt
+                 | WhileStmt
+                 | CallStmt
+                 | ReturnStmt
+                 | IoStmt
+                 | StmtBlock
+
+AssignStmt      ::= LValue "=" Expression
+
+IfStmt          ::= "if"  Condition "then" StmtBlock
+                 | "if"  Condition "then" StmtBlock "else" StmtBlock
+
+WhileStmt       ::= "while" Condition "do" StmtBlock
+
+CallStmt        ::= "call" identifier "(" ArgumentListOpt ")"
+ArgumentListOpt ::= ArgumentList | /* vacío */
+ArgumentList    ::= Expression ArgumentListTail
+ArgumentListTail::= "," Expression ArgumentListTail | /* vacío */
+
+ReturnStmt      ::= "return" | "return" "(" Expression ")"
+
+// Nota para Irony.NET: El espacio obligatorio (WS) entre !>/!< y # debe manejarse en el lexer o validarse en la semántica,
+// ya que Irony ignora espacios por defecto. Se recomienda definir la regla así y validar el espacio si es necesario:
+IoStmt          ::= "!>" "#" Expression Expression
+                 | "!<" "#" Expression LValue
+
+// Se requiere un espacio en blanco explícito (WS) entre !, ? y #
+// WS representa un espacio en blanco obligatorio
+IoAddress       ::= "#" Expression
+
+LValue          ::= identifier
+                 | "RAM" "[" Expression "]"
+                 | "IO"  "[" Expression "]"
+
+Primary         ::= number
+                 | charLit
+                 | stringLit
+                 | identifier
+                 | "RAM" "[" Expression "]"
+                 | "IO"  "[" Expression "]"
+                 | identifier "(" ArgumentListOpt ")"
+                 | "(" Expression ")"
+
+Condition       ::= "(" Expression "<"  Expression ")"
+                 | "(" Expression "=?" Expression ")"
+
+// Eliminando recursividad a la izquierda en expresiones
+Expression      ::= Term ExpressionTail
+ExpressionTail  ::= "+" Term ExpressionTail
+                 | "-" Term ExpressionTail
+                 | /* vacío */
+
+Term            ::= ShiftExpr TermTail
+TermTail        ::= "*" ShiftExpr TermTail
+                 | "/" ShiftExpr TermTail
+                 | /* vacío */
+
+ShiftExpr       ::= BitExpr ShiftExprTail
+ShiftExprTail   ::= "<<" ShiftCount ShiftExprTail
+                 | ">>" ShiftCount ShiftExprTail
+                 | /* vacío */
+
+ShiftCount      ::= identifier | number   // rango semántico: 1..15
+
+BitExpr         ::= Factor BitExprTail
+BitExprTail     ::= "and"  Factor BitExprTail
+                 | "xor"  Factor BitExprTail
+                 | "nxor" Factor BitExprTail
+                 | "nand" Factor BitExprTail
+                 | "nor"  Factor BitExprTail
+                 | "or"   Factor BitExprTail
+                 | /* vacío */
+
+Factor          ::= "not" Factor | Primary

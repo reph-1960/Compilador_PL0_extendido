@@ -1,0 +1,93 @@
+// Ejemplo de función recursiva: factorial
+function factorial(n: integer): integer;
+{
+    if (n < 2) then {
+        return(1);
+    } else {
+        return(n * call factorial(n - 1));
+    }
+    // Por convención en este ejemplo:
+    //   !> #addra valor   -- escribe el valor en la dirección addra (salida)
+    //   !< #addrb lvalue  -- lee un valor desde la dirección addrb y lo almacena en lvalue (entrada)
+//   ! #addra valor   -- escribe el valor en la dirección addra (salida)
+//   ? #addrb lvalue  -- lee un valor desde la dirección addrb y lo almacena en lvalue (entrada)
+
+// Función que escribe una cadena carácter por carácter usando !
+procedure escribirCadena(cad: stringLit);
+{
+    var i: integer, addra: integer;
+    i = 0;
+            !> #addra cad[i];
+        addra = i;
+        ! #addra cad[i];
+        i = i + 1;
+    }
+}
+var a: integer, b: char, arr: array[5] of integer;
+
+procedure suma(a: integer, b: integer);
+{
+    var resultado: integer, addra: integer;
+    resultado = a + b;
+        !> #addra resultado;
+    ! #addra resultado;
+}
+
+function maximo(x: integer, y: integer): integer;
+{
+    if (x < y) then {
+        return(y);
+    } else {
+        return(x);
+    }
+}
+
+function leerRAM(pos: integer): integer;
+{
+    return(RAM[pos]);
+}
+
+function leerIO(pos: integer): integer;
+{
+    return(IO[pos]);
+}
+
+{
+    const z = 5;
+    var c: integer, valorRAM: integer, valorIO: integer, addra: integer, addrb: integer;
+    a = 2 * x + arr[0];
+    b = 'B';
+    arr[0] = 42;
+    // Escritura en RAM e IO
+    RAM[0] = a;
+    IO[0] = arr[0];
+    // Lectura usando funciones
+    valorRAM = call leerRAM(0);
+    valorIO = call leerIO(0);
+    call suma(a, arr[0]);
+    c = call maximo(a, arr[0]);
+    // Uso de la función recursiva factorial
+    var resultadoFact: integer;
+    resultadoFact = call factorial(5);
+        !> #addra resultadoFact;
+    ! #addra resultadoFact;
+    // Escribir la cadena saludo carácter por carácter
+    call escribirCadena(saludo);
+    addra = a;
+    addrb = b;
+            !> #addra a;
+        ! #addra a;
+            !< #addrb b;
+        ? #addrb b;
+    }
+    while (a < 100) do {
+        a = a + 1;
+        RAM[a] = a * 2;
+        IO[a] = RAM[a];
+        addra = a;
+            !> #addra RAM[a];
+            !< #addrb IO[a];
+        ? #addrb IO[a];
+    }
+    return;
+}
